@@ -49,34 +49,37 @@ const (
 	ActionToggleBold          Action = "toggle_bold"
 	ActionJumpForward         Action = "jump_forward"
 	ActionJumpBackward        Action = "jump_backward"
+	ActionWidenColumn         Action = "widen_column"  // also in select mode: every selected column
+	ActionNarrowColumn        Action = "narrow_column" // also in select mode
+	ActionFitColumn           Action = "fit_column"
 )
 
 // Select mode actions (in addition to shared navigation actions).
 const (
-	ActionCopySelection         Action = "copy_selection"
-	ActionCopySelectionRef      Action = "copy_selection_ref"
-	ActionCutSelection          Action = "cut_selection"
-	ActionDeleteSelection       Action = "delete_selection"
-	ActionFormulaFromSelection  Action = "formula_from_selection"
-	ActionToggleRowSelect       Action = "toggle_row_select"
-	ActionToggleSelectionBold   Action = "toggle_selection_bold"
+	ActionCopySelection        Action = "copy_selection"
+	ActionCopySelectionRef     Action = "copy_selection_ref"
+	ActionCutSelection         Action = "cut_selection"
+	ActionDeleteSelection      Action = "delete_selection"
+	ActionFormulaFromSelection Action = "formula_from_selection"
+	ActionToggleRowSelect      Action = "toggle_row_select"
+	ActionToggleSelectionBold  Action = "toggle_selection_bold"
 )
 
 // Insert mode actions.
 const (
-	ActionCommitDown        Action = "commit_down"
-	ActionCommitRight       Action = "commit_right"
-	ActionCommitLeft        Action = "commit_left"
-	ActionCommitUp          Action = "commit_up"
-	ActionCursorLeft        Action = "cursor_left"
-	ActionCursorRight       Action = "cursor_right"
-	ActionCursorHome        Action = "cursor_home"
-	ActionCursorEnd         Action = "cursor_end"
-	ActionDeleteAtCursor    Action = "delete_at_cursor"
+	ActionCommitDown         Action = "commit_down"
+	ActionCommitRight        Action = "commit_right"
+	ActionCommitLeft         Action = "commit_left"
+	ActionCommitUp           Action = "commit_up"
+	ActionCursorLeft         Action = "cursor_left"
+	ActionCursorRight        Action = "cursor_right"
+	ActionCursorHome         Action = "cursor_home"
+	ActionCursorEnd          Action = "cursor_end"
+	ActionDeleteAtCursor     Action = "delete_at_cursor"
 	ActionDeleteBeforeCursor Action = "delete_before_cursor"
-	ActionDeleteToStart     Action = "delete_to_start"
-	ActionDeleteToEnd       Action = "delete_to_end"
-	ActionDeleteWordBefore  Action = "delete_word_before"
-	ActionInsertSpace       Action = "insert_space"
-	ActionInsertRunes       Action = "insert_runes"
+	ActionDeleteToStart      Action = "delete_to_start"
+	ActionDeleteToEnd        Action = "delete_to_end"
+	ActionDeleteWordBefore   Action = "delete_word_before"
+	ActionInsertSpace        Action = "insert_space"
+	ActionInsertRunes        Action = "insert_runes"
 )

@@ -40,6 +40,7 @@ func (m *model) loadMarkdownFile(path string) error {
 
 	if len(records) == 0 {
 		m.currentFilePath = path
+		m.restoreColWidths()
 		return nil
 	}
 
@@ -47,6 +48,7 @@ func (m *model) loadMarkdownFile(path string) error {
 		return err
 	}
 	m.currentFilePath = path
+	m.restoreColWidths()
 	return nil
 }
 

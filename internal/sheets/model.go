@@ -41,6 +41,7 @@ func newModel() model {
 		selectRow:                     0,
 		selectCol:                     0,
 		cellWidth:                     12,
+		colWidths:                     make(map[int]int),
 		rowLabelWidth:                 rowLabelWidthForCount(defaultRows),
 		cells:                         make(map[cellKey]string),
 		registers:                     make(map[rune]clipboard),
@@ -101,6 +102,7 @@ func (m *model) loadCSVFile(path string) error {
 		return err
 	}
 	m.currentFilePath = path
+	m.restoreColWidths()
 	return nil
 }
 
@@ -123,6 +125,7 @@ func (m *model) loadCSV(records [][]string) error {
 	}
 
 	m.cells = make(map[cellKey]string)
+	m.colWidths = make(map[int]int)
 	m.rowCount = defaultRows
 	m.syncRowLabelWidth()
 	m.undoStack = nil

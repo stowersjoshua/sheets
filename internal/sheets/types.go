@@ -145,6 +145,7 @@ type model struct {
 	keymap KeymapConfig
 
 	cellWidth     int
+	colWidths     map[int]int // columns not at cellWidth; see widths.go
 	rowLabelWidth int
 
 	cells           map[cellKey]string

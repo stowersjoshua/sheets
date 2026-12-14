@@ -154,9 +154,10 @@ func (m model) renderColumnHeaders() string {
 	var b strings.Builder
 	b.WriteString(strings.Repeat(" ", m.rowLabelWidth+2))
 
-	for i := 0; i < m.visibleCols(); i++ {
+	visibleCols := m.visibleCols()
+	for i := 0; i < visibleCols; i++ {
 		col := m.colOffset + i
-		label := alignCenter(columnLabel(col), m.cellWidth)
+		label := alignCenter(columnLabel(col), m.colWidth(col))
 		if m.gotoPending {
 			if m.gotoBufferMatchesCol(col) {
 				b.WriteString(m.gotoOverlayColStyle.Render(label))
@@ -171,7 +172,7 @@ func (m model) renderColumnHeaders() string {
 			b.WriteString(m.headerStyle.Render(label))
 		}
 
-		if i < m.visibleCols()-1 {
+		if i < visibleCols-1 {
 			b.WriteString(" ")
 		}
 	}
@@ -207,9 +208,9 @@ func (m model) renderBorderLine(borderRow int, left, middle, right string, visib
 	b.WriteString(" ")
 	b.WriteString(m.renderBorderJunction(borderRow, m.colOffset, left))
 
-	segment := strings.Repeat("─", m.cellWidth)
 	for i := range visibleCols {
 		col := m.colOffset + i
+		segment := strings.Repeat("─", m.colWidth(col))
 		b.WriteString(m.renderBorderSegment(borderRow, col, segment))
 		if i == visibleCols-1 {
 			b.WriteString(m.renderBorderJunction(borderRow, col+1, right))
@@ -250,13 +251,13 @@ func (m model) renderContentLine(row, visibleCols int) string {
 			if m.gotoCellMatches(row, col) {
 				b.WriteString(m.renderGotoCell(row, col))
 			} else {
-				b.WriteString(m.gotoOverlayDimStyle.Render(fit(m.displayValue(row, col), m.cellWidth)))
+				b.WriteString(m.gotoOverlayDimStyle.Render(fit(m.displayValue(row, col), m.colWidth(col))))
 			}
 			b.WriteString(m.renderVerticalBorder(row, col+1))
 			continue
 		}
 
-		cell := fit(m.displayValue(row, col), m.cellWidth)
+		cell := fit(m.displayValue(row, col), m.colWidth(col))
 		formula := m.isFormulaDisplayCell(row, col)
 		formulaError := formula && m.isFormulaErrorDisplayCell(row, col)
 		raw := m.cellValue(row, col)
@@ -284,7 +285,7 @@ func (m model) renderContentLine(row, visibleCols int) string {
 
 func (m model) renderGotoCell(row, col int) string {
 	ref := cellRef(row, col)
-	width := m.cellWidth
+	width := m.colWidth(col)
 
 	// Build the overlay: style each char based on matched/unmatched + col/row.
 	split := 0

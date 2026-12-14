@@ -102,7 +102,10 @@ func (m *model) ensureVisible() {
 		m.colOffset = m.selectedCol
 	}
 	if m.selectedCol >= m.colOffset+visibleCols {
-		m.colOffset = m.selectedCol - visibleCols + 1
+		// Columns differ in width, so step right until the active one fits.
+		for m.colOffset < m.selectedCol && m.selectedCol >= m.colOffset+m.visibleCols() {
+			m.colOffset++
+		}
 	}
 }
 
@@ -131,16 +134,16 @@ func (m model) halfPageRows() int {
 
 func (m model) visibleCols() int {
 	available := m.width - m.rowLabelWidth - 2
-	if available <= m.cellWidth+1 {
-		return 1
+	used, cols := 0, 0
+	for col := m.colOffset; col < totalCols; col++ {
+		w := m.colWidth(col) + 1 // the cell and its right border
+		if cols > 0 && used+w > available {
+			break
+		}
+		used += w
+		cols++
 	}
-
-	cols := available / (m.cellWidth + 1)
-	if cols < 1 {
-		return 1
-	}
-
-	return min(cols, totalCols-m.colOffset)
+	return max(cols, 1)
 }
 
 func (m model) firstNonBlankColumn(row int) int {
@@ -217,12 +220,18 @@ func (m model) cellFromMouse(x, y int) (row, col int, ok bool) {
 		return 0, 0, false
 	}
 
-	stride := m.cellWidth + 1
-	visibleColIndex := (x - cellAreaStart) / stride
-	offsetInStride := (x - cellAreaStart) % stride
-	if offsetInStride >= m.cellWidth || visibleColIndex >= m.visibleCols() {
-		return 0, 0, false
+	start := cellAreaStart
+	for i := range m.visibleCols() {
+		col := m.colOffset + i
+		w := m.colWidth(col)
+		if x < start+w {
+			return m.rowOffset + visibleRowIndex, col, true
+		}
+		if x == start+w {
+			return 0, 0, false // the border between cells
+		}
+		start += w + 1
 	}
 
-	return m.rowOffset + visibleRowIndex, m.colOffset + visibleColIndex, true
+	return 0, 0, false
 }

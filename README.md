@@ -11,8 +11,33 @@ Spreadsheets in your terminal.
 ## Personalizations
 
 This is a personal fork of [maaslalani/sheets](https://github.com/maaslalani/sheets). Everything below
-the section is upstream's documentation. It adds one thing: **every color is configurable** through
-`~/.config/sheets/theme.toml` (or `$XDG_CONFIG_HOME/sheets/theme.toml`).
+the section is upstream's documentation. It adds two things: **adjustable column widths** and
+**configurable colors**.
+
+### Column widths
+
+Every column starts 12 characters wide. Change it with:
+
+| Key or command | What it does |
+|---|---|
+| <kbd>></kbd>, <kbd><</kbd> | Widen or narrow the current column by one character. A count resizes by that many: <kbd>5></kbd> |
+| <kbd>=</kbd> | Fit the current column to its longest value |
+| <kbd>></kbd>, <kbd><</kbd> in visual mode | Resize every selected column at once (<kbd>V</kbd> selects whole rows, so every used column) |
+| `:fit` · `:fit all` (or `:fitall`) | Fit the current column · fit every column that has values |
+| `:width` · `:width 20` | Show the current column's width · set it (3 to 200) |
+| `:width reset` · `:width reset all` | Put the current column · every column back to 12 |
+
+- A column wider than the window is drawn at the window's width, and keeps its set width for when there's room.
+- **Widths are remembered per file.** A CSV has nowhere to keep them, so they're saved to
+  `~/.local/state/sheets/column-widths.json` (or `$XDG_STATE_HOME/sheets/`) as soon as they change, and come back
+  the next time that file is opened. They don't count as an unsaved change to the spreadsheet.
+- Inserting a column with <kbd>a</kbd> or <kbd>A</kbd> moves the widths along with the columns.
+- In visual mode <kbd>=</kbd> still starts a formula, as upstream.
+- The keys can be changed in `config.toml` with the actions `widen_column`, `narrow_column` and `fit_column`.
+
+### Colors
+
+Every color is configurable through `~/.config/sheets/theme.toml` (or `$XDG_CONFIG_HOME/sheets/theme.toml`).
 
 - Each value is a hex color (`"#a5c8ff"`) or an ANSI color number (`"8"`).
 - Leave a key out to keep the upstream color, so without a theme file sheets looks exactly like upstream.
@@ -43,7 +68,7 @@ selection_border = "#a5c8ff"
 status_background = ""        # "" lets the terminal background show through
 status_text = "#c3c6cf"
 status_accent = "#dabde2"
-edit_cursor = "#a5c8ff"       # text cursor while editing a cell
+edit_cursor = "#dabde2"       # text cursor while editing a cell
 command_line = "#e1e2e9"
 
 mode_normal = "#a5c8ff"       # the mode label at the left of the status bar
@@ -59,11 +84,11 @@ goto_row = "#dabde2"
 goto_dim = "#43474e"          # everything else while jump labels show
 ```
 
-**Matching the wallpaper.** I generate this file with [matugen](https://github.com/InioX/matugen),
+**Matching the wallpaper:** I generate this file with [matugen](https://github.com/InioX/matugen),
 so sheets follows my wallpaper the way the rest of my desktop does. In the template, each value is a
 Material color role, such as `"{{colors.primary.default.hex}}"`. The example above is one such output.
 
-**Building this version:**
+### Building this version
 
 ```sh
 git clone https://github.com/stowersjoshua/sheets && cd sheets
@@ -212,6 +237,9 @@ Each section maps a key to an action name. Only specify the bindings you want to
 | `redo` | Redo |
 | `repeat_change` | Repeat last change |
 | `toggle_bold` | Toggle bold formatting |
+| `widen_column` | Widen the current column (this fork; also in select mode) |
+| `narrow_column` | Narrow the current column (this fork; also in select mode) |
+| `fit_column` | Fit the current column to its contents (this fork) |
 
 #### Mode
 

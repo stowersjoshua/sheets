@@ -14,47 +14,50 @@ func defaultNormalKeys() Keymap {
 		"j": ActionMoveDown, "down": ActionMoveDown,
 		"k": ActionMoveUp, "up": ActionMoveUp,
 		"l": ActionMoveRight, "right": ActionMoveRight,
-		"0": ActionMoveToFirstCol,
-		"^": ActionMoveToFirstNonempty,
-		"$": ActionMoveToLastNonempty,
-		"H": ActionMoveToWindowTop,
-		"M": ActionMoveToWindowMiddle,
-		"L": ActionMoveToWindowBottom,
+		"0":   ActionMoveToFirstCol,
+		"^":   ActionMoveToFirstNonempty,
+		"$":   ActionMoveToLastNonempty,
+		"H":   ActionMoveToWindowTop,
+		"M":   ActionMoveToWindowMiddle,
+		"L":   ActionMoveToWindowBottom,
 		"C-d": ActionScrollHalfDown,
 		"C-u": ActionScrollHalfUp,
 		"g":   ActionGotoPending,
 		"G":   ActionGotoBottom,
 		"C-o": ActionJumpBackward,
-		"tab":  ActionJumpForward, // Ctrl+I == Tab in terminals
-		"q":  ActionQuit,
-		":":  ActionCommandPrompt,
-		"/":  ActionSearchForward,
-		"?":  ActionSearchBackward,
-		"i":  ActionEnterInsert,
-		"I":  ActionEnterInsertStart,
-		"c":  ActionChangeCell,
-		"d":  ActionDeletePending,
-		"a":  ActionOpenColAfter,
-		"A":  ActionOpenColBefore,
-		"o":  ActionOpenRowBelow,
-		"O":  ActionOpenRowAbove,
-		"v":  ActionEnterSelect,
-		"V":  ActionEnterRowSelect,
-		"u":  ActionUndo,
-		"U":  ActionRedo,
+		"tab": ActionJumpForward, // Ctrl+I == Tab in terminals
+		"q":   ActionQuit,
+		":":   ActionCommandPrompt,
+		"/":   ActionSearchForward,
+		"?":   ActionSearchBackward,
+		"i":   ActionEnterInsert,
+		"I":   ActionEnterInsertStart,
+		"c":   ActionChangeCell,
+		"d":   ActionDeletePending,
+		"a":   ActionOpenColAfter,
+		"A":   ActionOpenColBefore,
+		"o":   ActionOpenRowBelow,
+		"O":   ActionOpenRowAbove,
+		"v":   ActionEnterSelect,
+		"V":   ActionEnterRowSelect,
+		"u":   ActionUndo,
+		"U":   ActionRedo,
 		"C-r": ActionRedo,
-		"y":  ActionYank,
-		"x":  ActionCut,
-		"p":  ActionPaste,
-		".":  ActionRepeatChange,
-		"n":  ActionSearchNext,
-		"N":  ActionSearchPrev,
-		"m":  ActionMarkSet,
-		"'":  ActionMarkJump,
-		"`":  ActionMarkJumpExact,
-		"\"": ActionRegisterPending,
+		"y":   ActionYank,
+		"x":   ActionCut,
+		"p":   ActionPaste,
+		".":   ActionRepeatChange,
+		"n":   ActionSearchNext,
+		"N":   ActionSearchPrev,
+		"m":   ActionMarkSet,
+		"'":   ActionMarkJump,
+		"`":   ActionMarkJumpExact,
+		"\"":  ActionRegisterPending,
 		"C-b": ActionToggleBold,
-		"z":  ActionAlignPending,
+		"z":   ActionAlignPending,
+		">":   ActionWidenColumn,
+		"<":   ActionNarrowColumn,
+		"=":   ActionFitColumn,
 	}
 }
 
@@ -229,6 +232,18 @@ func (m model) updateNormal(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.clearRegisterState()
 	case ActionAlignPending:
 		m.zPending = true
+	case ActionWidenColumn:
+		m.resizeCols(m.selectedCols(), count)
+		m.clearCount()
+		m.clearRegisterState()
+	case ActionNarrowColumn:
+		m.resizeCols(m.selectedCols(), -count)
+		m.clearCount()
+		m.clearRegisterState()
+	case ActionFitColumn:
+		m.fitCols(m.selectedCols())
+		m.clearCount()
+		m.clearRegisterState()
 	}
 
 	return m, nil

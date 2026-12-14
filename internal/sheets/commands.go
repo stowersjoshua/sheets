@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/charmbracelet/bubbles/cursor"
 	tea "github.com/charmbracelet/bubbletea"
+	"strconv"
 	"strings"
 	"unicode"
 )
@@ -131,7 +132,7 @@ func (m *model) executePrompt() tea.Cmd {
 		return tea.Quit
 	case strings.EqualFold(command, "help"),
 		strings.EqualFold(command, "?"):
-		m.commandMessage = "Commands: q, w, wq, x, goto <cell>, <cell>, e[dit] <path>, w[rite] [path]"
+		m.commandMessage = "Commands: q, w, wq, x, goto <cell>, <cell>, e[dit] <path>, w[rite] [path], fit [all], width [n|reset [all]]"
 		m.commandError = false
 		return nil
 	}
@@ -170,6 +171,7 @@ func (m *model) executePrompt() tea.Cmd {
 			return nil
 		}
 		m.currentFilePath = arg
+		m.saveColWidths()
 		m.commandMessage = fmt.Sprintf("wrote %s", arg)
 		m.commandError = false
 		m.dirtyFile = false
@@ -191,6 +193,51 @@ func (m *model) executePrompt() tea.Cmd {
 			return nil
 		}
 		m.commandMessage = fmt.Sprintf("loaded %s", arg)
+		m.commandError = false
+		return nil
+	}
+
+	if strings.EqualFold(name, "fit") || strings.EqualFold(command, "fitall") {
+		switch {
+		case strings.EqualFold(arg, "all") || strings.EqualFold(command, "fitall"):
+			m.fitCols(m.usedCols())
+			m.commandMessage = "every column fitted to its contents"
+		case arg == "":
+			m.fitCols([]int{m.selectedCol})
+			m.commandMessage = fmt.Sprintf("column %s fitted to its contents", columnLabel(m.selectedCol))
+		default:
+			m.commandMessage = "usage: fit, or fit all"
+			m.commandError = true
+			return nil
+		}
+		m.commandError = false
+		return nil
+	}
+
+	if strings.EqualFold(name, "width") {
+		col := columnLabel(m.selectedCol)
+		switch {
+		case arg == "":
+			m.commandMessage = fmt.Sprintf("column %s is %d wide", col, m.storedColWidth(m.selectedCol))
+		case strings.EqualFold(arg, "reset"):
+			m.setColWidth(m.selectedCol, m.cellWidth)
+			m.afterWidthChange()
+			m.commandMessage = fmt.Sprintf("column %s back to %d", col, m.cellWidth)
+		case strings.EqualFold(arg, "reset all"):
+			m.colWidths = make(map[int]int)
+			m.afterWidthChange()
+			m.commandMessage = fmt.Sprintf("every column back to %d", m.cellWidth)
+		default:
+			n, err := strconv.Atoi(arg)
+			if err != nil || n < minColWidth || n > maxColWidth {
+				m.commandMessage = fmt.Sprintf("width must be a number from %d to %d, or reset", minColWidth, maxColWidth)
+				m.commandError = true
+				return nil
+			}
+			m.setColWidth(m.selectedCol, n)
+			m.afterWidthChange()
+			m.commandMessage = fmt.Sprintf("column %s is %d wide", col, n)
+		}
 		m.commandError = false
 		return nil
 	}

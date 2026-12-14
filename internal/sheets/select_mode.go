@@ -8,37 +8,39 @@ func defaultSelectKeys() Keymap {
 		"j": ActionMoveDown, "down": ActionMoveDown,
 		"k": ActionMoveUp, "up": ActionMoveUp,
 		"l": ActionMoveRight, "right": ActionMoveRight,
-		"0":    ActionMoveToFirstCol,
-		"^":    ActionMoveToFirstNonempty,
-		"$":    ActionMoveToLastNonempty,
-		"H":    ActionMoveToWindowTop,
-		"M":    ActionMoveToWindowMiddle,
-		"L":    ActionMoveToWindowBottom,
-		"C-d":  ActionScrollHalfDown,
-		"C-u":  ActionScrollHalfUp,
-		"g":    ActionGotoPending,
-		"G":    ActionGotoBottom,
-		"C-o":  ActionJumpBackward,
-		"tab":   ActionJumpForward, // Ctrl+I == Tab in terminals
-		"y":    ActionCopySelection,
-		"Y":    ActionCopySelectionRef,
-		"x":    ActionCutSelection,
-		"D":    ActionDeleteSelection,
-		"=":    ActionFormulaFromSelection,
-		"V":    ActionToggleRowSelect,
-		"u":    ActionUndo,
-		"U":    ActionRedo,
-		"C-r":  ActionRedo,
-		"/":    ActionSearchForward,
-		"?":    ActionSearchBackward,
-		"n":    ActionSearchNext,
-		"N":    ActionSearchPrev,
-		"m":    ActionMarkSet,
-		"'":    ActionMarkJump,
-		"`":    ActionMarkJumpExact,
-		"\"":   ActionRegisterPending,
-		"C-b":  ActionToggleSelectionBold,
-		"z":    ActionAlignPending,
+		"0":   ActionMoveToFirstCol,
+		"^":   ActionMoveToFirstNonempty,
+		"$":   ActionMoveToLastNonempty,
+		"H":   ActionMoveToWindowTop,
+		"M":   ActionMoveToWindowMiddle,
+		"L":   ActionMoveToWindowBottom,
+		"C-d": ActionScrollHalfDown,
+		"C-u": ActionScrollHalfUp,
+		"g":   ActionGotoPending,
+		"G":   ActionGotoBottom,
+		"C-o": ActionJumpBackward,
+		"tab": ActionJumpForward, // Ctrl+I == Tab in terminals
+		"y":   ActionCopySelection,
+		"Y":   ActionCopySelectionRef,
+		"x":   ActionCutSelection,
+		"D":   ActionDeleteSelection,
+		"=":   ActionFormulaFromSelection,
+		"V":   ActionToggleRowSelect,
+		"u":   ActionUndo,
+		"U":   ActionRedo,
+		"C-r": ActionRedo,
+		"/":   ActionSearchForward,
+		"?":   ActionSearchBackward,
+		"n":   ActionSearchNext,
+		"N":   ActionSearchPrev,
+		"m":   ActionMarkSet,
+		"'":   ActionMarkJump,
+		"`":   ActionMarkJumpExact,
+		"\"":  ActionRegisterPending,
+		"C-b": ActionToggleSelectionBold,
+		"z":   ActionAlignPending,
+		">":   ActionWidenColumn,
+		"<":   ActionNarrowColumn,
 	}
 }
 
@@ -180,6 +182,18 @@ func (m model) updateSelect(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.clearRegisterState()
 	case ActionAlignPending:
 		m.zPending = true
+	case ActionWidenColumn:
+		m.resizeCols(m.selectedCols(), count)
+		m.clearCount()
+		m.clearRegisterState()
+	case ActionNarrowColumn:
+		m.resizeCols(m.selectedCols(), -count)
+		m.clearCount()
+		m.clearRegisterState()
+	case ActionFitColumn:
+		m.fitCols(m.selectedCols())
+		m.clearCount()
+		m.clearRegisterState()
 	}
 
 	return m, nil

@@ -312,6 +312,7 @@ func (m *model) insertColAt(insertCol int) {
 	}
 
 	m.cells = shifted
+	m.shiftColWidths(insertCol)
 }
 
 func (m *model) insertRowAt(insertRow int) {
