@@ -8,6 +8,68 @@ Spreadsheets in your terminal.
 </p>
 <br />
 
+## Personalizations
+
+This is a personal fork of [maaslalani/sheets](https://github.com/maaslalani/sheets). Everything below
+the section is upstream's documentation. It adds one thing: **every color is configurable** through
+`~/.config/sheets/theme.toml` (or `$XDG_CONFIG_HOME/sheets/theme.toml`).
+
+- Each value is a hex color (`"#a5c8ff"`) or an ANSI color number (`"8"`).
+- Leave a key out to keep the upstream color, so without a theme file sheets looks exactly like upstream.
+- Set a key to `""` to use the terminal's own color. With a translucent terminal, that keeps the
+  grid and status bar see-through.
+- The file is read at startup; restart sheets to see changes.
+
+```toml
+header = "#8d9199"            # column letters and row numbers
+header_active = "#a5c8ff"     # the active cell's letter and number
+grid = "#43474e"              # cell borders
+formula = "#dabde2"           # cells holding a formula
+error = "#ffb4ab"             # formula and command errors
+
+cursor = "#a5c8ff"            # the active cell (leave unset for reverse video)
+on_cursor = "#00315e"
+formula_cursor = "#dabde2"    # the active cell when it holds a formula
+on_formula_cursor = "#3d2946"
+error_cursor = "#ffb4ab"      # the active cell when its formula fails
+on_error_cursor = "#690005"
+
+selection = "#224876"         # a visual-mode range
+on_selection = "#d4e3ff"
+selection_cursor = "#3c6090"  # the active cell inside the range
+on_selection_cursor = "#d4e3ff"
+selection_border = "#a5c8ff"
+
+status_background = ""        # "" lets the terminal background show through
+status_text = "#c3c6cf"
+status_accent = "#dabde2"
+edit_cursor = "#a5c8ff"       # text cursor while editing a cell
+command_line = "#e1e2e9"
+
+mode_normal = "#a5c8ff"       # the mode label at the left of the status bar
+on_mode_normal = "#00315e"
+mode_insert = "#dabde2"
+on_mode_insert = "#3d2946"
+mode_select = "#bcc7dc"
+on_mode_select = "#273141"
+mode_goto = "#224876"
+on_mode_goto = "#d4e3ff"
+goto_column = "#a5c8ff"       # jump labels
+goto_row = "#dabde2"
+goto_dim = "#43474e"          # everything else while jump labels show
+```
+
+**Matching the wallpaper.** I generate this file with [matugen](https://github.com/InioX/matugen),
+so sheets follows my wallpaper the way the rest of my desktop does. In the template, each value is a
+Material color role, such as `"{{colors.primary.default.hex}}"`. The example above is one such output.
+
+**Building this version:**
+
+```sh
+git clone https://github.com/stowersjoshua/sheets && cd sheets
+go build -o sheets .
+```
+
 ## Command Line Interface
 
 Launch the TUI
