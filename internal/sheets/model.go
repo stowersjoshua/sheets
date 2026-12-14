@@ -13,143 +13,71 @@ import (
 )
 
 func newModel() model {
-	insertAccent := lipgloss.Color("#D79921")
-	selectAccent := lipgloss.Color("#2F66C7")
-	statusSelectAccent := lipgloss.Color("13")
-	formulaGreen := lipgloss.Color("2")
-	errorRed := lipgloss.Color("9")
-	gridGray := lipgloss.Color("8")
-	selectBackground := lipgloss.Color("#264F78")
-	white := lipgloss.Color("15")
+	t := LoadTheme()
+	style := lipgloss.NewStyle
 
 	editCursor := cursor.New()
-	editCursor.Style = lipgloss.NewStyle().Foreground(insertAccent)
-	editCursor.TextStyle = lipgloss.NewStyle()
+	editCursor.Style = fg(style(), t.EditCursor)
+	editCursor.TextStyle = style()
 	editCursor.Blur()
 
-	headerGray := lipgloss.Color("8")
-	activeHeaderGray := white
-	statusGray := lipgloss.Color("0")
-	statusText := lipgloss.Color("7")
-	statusAccent := insertAccent
+	status := bg(style(), t.StatusBackground)
+	modeLabel := func(fill, text string) lipgloss.Style {
+		return fg(bg(style(), fill), text).Bold(true).Padding(0, 1)
+	}
+	selection := func(text string) lipgloss.Style {
+		return fg(bg(style(), t.Selection), text).Bold(true)
+	}
+	selectionCursor := func(text string) lipgloss.Style {
+		return fg(bg(style(), t.SelectionCursor), text).Bold(true).Underline(true)
+	}
 
 	return model{
-		mode:          normalMode,
-		keymap:        LoadKeymapConfig(),
-		rowCount:      defaultRows,
-		selectedRow:   0,
-		selectedCol:   0,
-		selectRow:     0,
-		selectCol:     0,
-		cellWidth:     12,
-		rowLabelWidth: rowLabelWidthForCount(defaultRows),
-		cells:         make(map[cellKey]string),
-		registers:     make(map[rune]clipboard),
-		marks:         make(map[rune]cellKey),
-		editCursor:    editCursor,
-		headerStyle: lipgloss.NewStyle().
-			Foreground(headerGray),
-		activeHeaderStyle: lipgloss.NewStyle().
-			Foreground(activeHeaderGray).
-			Bold(true),
-		rowLabelStyle: lipgloss.NewStyle().
-			Foreground(headerGray),
-		activeRowStyle: lipgloss.NewStyle().
-			Foreground(activeHeaderGray).
-			Bold(true),
-		gridStyle: lipgloss.NewStyle().
-			Foreground(gridGray),
-		formulaCellStyle: lipgloss.NewStyle().
-			Foreground(formulaGreen),
-		formulaErrorStyle: lipgloss.NewStyle().
-			Foreground(errorRed),
-		activeCellStyle: lipgloss.NewStyle().
-			Reverse(true),
-		activeFormulaStyle: lipgloss.NewStyle().
-			Reverse(true).
-			Foreground(formulaGreen),
-		activeFormulaErrorStyle: lipgloss.NewStyle().
-			Reverse(true).
-			Foreground(errorRed),
-		selectCellStyle: lipgloss.NewStyle().
-			Background(selectBackground).
-			Foreground(white).
-			Bold(true),
-		selectFormulaStyle: lipgloss.NewStyle().
-			Background(selectBackground).
-			Foreground(formulaGreen).
-			Bold(true),
-		selectFormulaErrorStyle: lipgloss.NewStyle().
-			Background(selectBackground).
-			Foreground(errorRed).
-			Bold(true),
-		selectActiveCellStyle: lipgloss.NewStyle().
-			Background(selectAccent).
-			Foreground(white).
-			Bold(true).
-			Underline(true),
-		selectActiveFormulaStyle: lipgloss.NewStyle().
-			Background(selectAccent).
-			Foreground(formulaGreen).
-			Bold(true).
-			Underline(true),
-		selectActiveFormulaErrorStyle: lipgloss.NewStyle().
-			Background(selectAccent).
-			Foreground(errorRed).
-			Bold(true).
-			Underline(true),
-		selectHeaderStyle: lipgloss.NewStyle().
-			Background(selectBackground).
-			Foreground(white).
-			Bold(true),
-		selectActiveHeaderStyle: lipgloss.NewStyle().
-			Background(selectAccent).
-			Foreground(white).
-			Bold(true),
-		selectRowStyle: lipgloss.NewStyle().
-			Background(selectBackground).
-			Foreground(white).
-			Bold(true),
-		selectBorderStyle: lipgloss.NewStyle().
-			Background(selectBackground).
-			Foreground(selectAccent),
-		statusBarStyle: lipgloss.NewStyle().
-			Background(statusGray).
-			Foreground(statusText),
-		statusTextStyle: lipgloss.NewStyle().
-			Background(statusGray).
-			Foreground(statusText),
-		statusAccentStyle: lipgloss.NewStyle().
-			Background(statusGray).
-			Foreground(statusAccent),
-		statusNormalStyle: lipgloss.NewStyle().
-			Background(lipgloss.Color("33")).
-			Foreground(white).
-			Padding(0, 1),
-		statusInsertStyle: lipgloss.NewStyle().
-			Background(insertAccent).
-			Foreground(white).
-			Padding(0, 1),
-		statusSelectStyle: lipgloss.NewStyle().
-			Background(statusSelectAccent).
-			Foreground(white).
-			Padding(0, 1),
-		statusGotoStyle: lipgloss.NewStyle().
-			Background(lipgloss.Color("#61AFEF")).
-			Foreground(lipgloss.Color("0")).
-			Padding(0, 1),
-		commandLineStyle: lipgloss.NewStyle().
-			Foreground(statusText),
-		commandErrorStyle: lipgloss.NewStyle().
-			Foreground(errorRed),
-		gotoOverlayColStyle: lipgloss.NewStyle().
-			Foreground(lipgloss.Color("#61AFEF")).
-			Bold(true),
-		gotoOverlayRowStyle: lipgloss.NewStyle().
-			Foreground(lipgloss.Color("#E5C07B")).
-			Bold(true),
-		gotoOverlayDimStyle: lipgloss.NewStyle().
-			Foreground(lipgloss.Color("239")),
+		mode:                          normalMode,
+		keymap:                        LoadKeymapConfig(),
+		rowCount:                      defaultRows,
+		selectedRow:                   0,
+		selectedCol:                   0,
+		selectRow:                     0,
+		selectCol:                     0,
+		cellWidth:                     12,
+		rowLabelWidth:                 rowLabelWidthForCount(defaultRows),
+		cells:                         make(map[cellKey]string),
+		registers:                     make(map[rune]clipboard),
+		marks:                         make(map[rune]cellKey),
+		editCursor:                    editCursor,
+		headerStyle:                   fg(style(), t.Header),
+		activeHeaderStyle:             fg(style(), t.HeaderActive).Bold(true),
+		rowLabelStyle:                 fg(style(), t.Header),
+		activeRowStyle:                fg(style(), t.HeaderActive).Bold(true),
+		gridStyle:                     fg(style(), t.Grid),
+		formulaCellStyle:              fg(style(), t.Formula),
+		formulaErrorStyle:             fg(style(), t.Error),
+		activeCellStyle:               cursorStyle(t.Cursor, t.OnCursor),
+		activeFormulaStyle:            cursorStyle(t.FormulaCursor, t.OnFormulaCursor),
+		activeFormulaErrorStyle:       cursorStyle(t.ErrorCursor, t.OnErrorCursor),
+		selectCellStyle:               selection(t.OnSelection),
+		selectFormulaStyle:            selection(t.Formula),
+		selectFormulaErrorStyle:       selection(t.Error),
+		selectActiveCellStyle:         selectionCursor(t.OnSelectionCursor),
+		selectActiveFormulaStyle:      selectionCursor(t.Formula),
+		selectActiveFormulaErrorStyle: selectionCursor(t.Error),
+		selectHeaderStyle:             selection(t.OnSelection),
+		selectActiveHeaderStyle:       fg(bg(style(), t.SelectionCursor), t.OnSelectionCursor).Bold(true),
+		selectRowStyle:                selection(t.OnSelection),
+		selectBorderStyle:             fg(bg(style(), t.Selection), t.SelectedBorder),
+		statusBarStyle:                fg(status, t.StatusText),
+		statusTextStyle:               fg(status, t.StatusText),
+		statusAccentStyle:             fg(status, t.StatusAccent),
+		statusNormalStyle:             modeLabel(t.ModeNormal, t.OnModeNormal),
+		statusInsertStyle:             modeLabel(t.ModeInsert, t.OnModeInsert),
+		statusSelectStyle:             modeLabel(t.ModeSelect, t.OnModeSelect),
+		statusGotoStyle:               modeLabel(t.ModeGoto, t.OnModeGoto),
+		commandLineStyle:              fg(style(), t.CommandLine),
+		commandErrorStyle:             fg(style(), t.Error),
+		gotoOverlayColStyle:           fg(style(), t.GotoColumn).Bold(true),
+		gotoOverlayRowStyle:           fg(style(), t.GotoRow).Bold(true),
+		gotoOverlayDimStyle:           fg(style(), t.GotoDim),
 	}
 }
 
